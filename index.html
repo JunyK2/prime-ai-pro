@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Prime AI Pro — preparação e visualização de análises institucionais BTCUSDT.">
+  <title>Prime AI Pro</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/reference.css">
+  <link rel="stylesheet" href="./assets/app.css">
+  <script defer src="./vendor/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js" crossorigin="anonymous"></script>
+  <script type="module" src="./src/js/app.js"></script>
+</head>
+<body>
+  <div class="app-card" id="app-card">
+    <div class="organic-blob blob-top"></div>
+    <div class="organic-blob blob-bottom"></div>
+
+    <section class="screen" id="screen-welcome" aria-label="Boas-vindas">
+      <div class="brand-badge">PRIME<span>AI</span> PRO</div>
+      <h1 class="title-large">Bem-vindo de volta!</h1>
+      <p class="subtitle-text">Prepare seus dados, copie o prompt e transforme a resposta da IA em uma visualização operacional.</p>
+      <button class="pill-btn" id="startBtn" type="button">Começar</button>
+      <div class="welcome-footnote">BTCUSDT · Análise institucional · Ambiente local</div>
+    </section>
+
+    <section class="screen" id="screen-workspace" aria-label="Área de trabalho">
+      <button class="top-icon-btn btn-left" id="backWelcomeBtn" type="button" aria-label="Voltar à tela inicial">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div class="workspace-brand">PRIME<span>AI</span> PRO</div>
+      <button class="top-icon-btn btn-right" id="settingsTopBtn" type="button" aria-label="Abrir configurações">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V2.9a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.24.6.83 1 1.47 1H21a2 2 0 1 1 0 4h-.09c-.64 0-1.23.4-1.51 1z"></path></svg>
+      </button>
+
+      <div class="killzone-pill inactive" id="killzone-pill"><span class="kz-dot"></span><span id="killzone-text">Calculando Killzone...</span></div>
+
+      <div class="workspace-scroll">
+        <header class="workspace-heading">
+          <div>
+            <div class="eyebrow">CENTRAL DE ANÁLISE BTCUSDT</div>
+            <h2 class="title-medium" id="pageHeading">Nova Análise</h2>
+            <p class="heading-copy" id="pageSubheading">Colete candles, derivativos e gráficos para preparar o envio à sua IA.</p>
+          </div>
+          <div class="connection-badge" id="connectionBadge"><span class="status-dot"></span><span id="connectionLabel">Verificando conexão</span></div>
+        </header>
+
+        <nav class="app-nav" aria-label="Navegação principal">
+          <button class="nav-tab active" data-page="new" type="button"><span>↗</span> Nova Análise</button>
+          <button class="nav-tab" data-page="history" type="button"><span>◷</span> Histórico <span class="nav-count" id="historyCount">0</span></button>
+          <button class="nav-tab" data-page="settings" type="button"><span>⚙</span> Configurações</button>
+        </nav>
+
+        <main class="page-stack">
+          <section class="app-page active" id="page-new">
+            <div class="hero-strip">
+              <div class="hero-copy">
+                <div class="eyebrow">PACOTE DE DADOS INSTITUCIONAL</div>
+                <h3>Prepare uma nova análise</h3>
+                <p>Dados públicos de USDⓈ-M Futures, cinco timeframes e quatro gráficos prontos para anexar ao Prompt Mestre.</p>
+              </div>
+              <div class="hero-symbol">₿</div>
+            </div>
+
+            <div class="market-stats-grid" id="marketStats">
+              <article class="metric-card"><div class="metric-label">BTCUSDT · ÚLTIMO PREÇO</div><div class="metric-value" id="statPrice">—</div><div class="metric-foot" id="statChange">Aguardando atualização</div></article>
+              <article class="metric-card"><div class="metric-label">OPEN INTEREST</div><div class="metric-value" id="statOI">—</div><div class="metric-foot" id="statOIChange">USDⓈ-M Futures</div></article>
+              <article class="metric-card"><div class="metric-label">FUNDING RATE</div><div class="metric-value" id="statFunding">—</div><div class="metric-foot" id="statFundingTime">Atualização pendente</div></article>
+              <article class="metric-card"><div class="metric-label">LONG / SHORT</div><div class="metric-value" id="statLongShort">—</div><div class="metric-foot" id="statLongShortFoot">Global accounts · 5m</div></article>
+            </div>
+
+            <div class="content-grid">
+              <div class="content-main">
+                <section class="panel-card export-panel">
+                  <div class="panel-heading">
+                    <div><div class="eyebrow">ETAPA A · COLETA E EXPORTAÇÃO</div><h3>Baixar pacote de análise</h3></div>
+                    <span class="panel-icon">⇩</span>
+                  </div>
+                  <p class="panel-copy">Busca os candles históricos configurados, dados complementares, calcula indicadores e gera os quatro screenshots automaticamente.</p>
+                  <div class="timeframe-grid" id="timeframeGrid">
+                    <div class="timeframe-tile" data-tf="1d"><b>1D</b><span id="tfStatus1d">1.000 candles</span><i>Aguardando</i></div>
+                    <div class="timeframe-tile" data-tf="4h"><b>4H</b><span id="tfStatus4h">2.000 candles</span><i>Aguardando</i></div>
+                    <div class="timeframe-tile" data-tf="1h"><b>1H</b><span id="tfStatus1h">5.000 candles</span><i>Aguardando</i></div>
+                    <div class="timeframe-tile" data-tf="15m"><b>15M</b><span id="tfStatus15m">10.000 candles</span><i>Aguardando</i></div>
+                    <div class="timeframe-tile" data-tf="5m"><b>5M</b><span id="tfStatus5m">20.000 candles</span><i>Aguardando</i></div>
+                  </div>
+                  <button class="btn-primary btn-export" id="exportBtn" type="button"><span class="button-glyph">⇩</span><span>BAIXAR PACOTE DE ANÁLISE</span></button>
+                  <div class="progress-wrap" id="exportProgressWrap" hidden>
+                    <div class="progress-top"><span id="exportStage">Preparando coleta...</span><b id="exportPercent">0%</b></div>
+                    <div class="progress-track"><div class="progress-fill" id="exportProgressFill"></div></div>
+                    <div class="progress-detail" id="exportDetail">Aguardando início</div>
+                    <div class="progress-steps" id="exportSteps"></div>
+                    <button class="btn-secondary full-width retry-package-btn" id="retryPackageBtn" type="button" hidden>TENTAR GERAR IMAGENS E ZIP NOVAMENTE</button>
+                  </div>
+                  <div class="export-footnote"><span class="status-dot"></span> Mercado: Binance USDⓈ-M Futures · Sem chaves privadas · Somente leitura</div>
+                </section>
+
+                <section class="panel-card prompt-panel">
+                  <div class="panel-heading"><div><div class="eyebrow">ETAPA B · ANÁLISE EXTERNA</div><h3>Prompt Mestre</h3></div><span class="panel-icon">⌘</span></div>
+                  <p class="panel-copy">O conteúdo fica separado do código em <code>src/data/master-prompt.txt</code>. Preencha o arquivo no GitHub para usar o prompt completo.</p>
+                  <button class="btn-secondary full-width" id="copyPromptBtn" type="button">▣ &nbsp; COPIAR PROMPT MESTRE</button>
+                  <div class="small-status" id="promptStatus">Verificando arquivo do Prompt Mestre...</div>
+                </section>
+
+                <section class="panel-card import-panel">
+                  <div class="panel-heading"><div><div class="eyebrow">ETAPA C · IMPORTAÇÃO</div><h3>Importar análise da IA</h3></div><span class="panel-icon">⌁</span></div>
+                  <p class="panel-copy">Copie a resposta completa da IA. O aplicativo extrai somente o JSON entre os delimitadores <code>[TRADE_PLAN_JSON]</code>.</p>
+                  <div class="import-actions">
+                    <button class="btn-secondary" id="pasteAnalysisBtn" type="button">▤ &nbsp; COLAR ANÁLISE</button>
+                    <button class="btn-quiet" id="clearImportBtn" type="button">Limpar campo</button>
+                  </div>
+                  <textarea id="analysisInput" class="analysis-textarea import-textarea" spellcheck="false" placeholder="Cole aqui a resposta completa do ChatGPT, Claude ou Gemini..." aria-label="Resposta da inteligência artificial"></textarea>
+                  <button class="btn-primary full-width" id="processAnalysisBtn" type="button">VALIDAR E PROCESSAR ANÁLISE</button>
+                  <div class="small-status" id="importStatus" role="status">A análise anterior será preservada caso a nova importação falhe.</div>
+                </section>
+
+                <section class="panel-card result-panel" id="analysisResult" hidden>
+                  <div class="panel-heading"><div><div class="eyebrow">PLANO IMPORTADO E VALIDADO</div><h3>Resumo da operação</h3></div><span class="result-direction" id="resultDirection">—</span></div>
+                  <div class="result-score-row">
+                    <div><div class="metric-label">SCORE</div><div class="result-score" id="resultScore">—</div></div>
+                    <div><div class="metric-label">CONFIANÇA</div><div class="result-confidence" id="resultConfidence">—</div></div>
+                    <div><div class="metric-label">FASE AMD</div><div class="result-meta" id="resultAMD">—</div></div>
+                    <div><div class="metric-label">VOLATILIDADE</div><div class="result-meta" id="resultVolatility">—</div></div>
+                  </div>
+                  <div class="trigger-strip"><span>GATILHO</span><b id="resultTrigger">—</b><span class="entry-kind" id="resultEntryType">—</span></div>
+                  <div class="price-grid">
+                    <div class="price-box entry"><span>ENTRADA</span><b id="priceEntry">—</b><button data-copy-price="entry" type="button">Copiar</button></div>
+                    <div class="price-box stop"><span>STOP LOSS</span><b id="priceStop">—</b><button data-copy-price="stop" type="button">Copiar</button></div>
+                    <div class="price-box target"><span>TP1</span><b id="priceTP1">—</b><small id="rrTP1">RR —</small><button data-copy-price="tp1" type="button">Copiar</button></div>
+                    <div class="price-box target"><span>TP2</span><b id="priceTP2">—</b><small id="rrTP2">RR —</small><button data-copy-price="tp2" type="button">Copiar</button></div>
+                  </div>
+                  <div class="binance-copy-section">
+                    <div class="subsection-title">COPIAR PREÇOS PARA BINANCE · USDT</div>
+                    <div class="copy-price-grid">
+                      <button class="copy-chip" data-copy-order="entry">ENTRADA <b id="copyEntryValue">—</b><span>Copiar</span></button>
+                      <button class="copy-chip" data-copy-order="tpLimit">TP LIMIT <b id="copyTPLimitValue">—</b><span>Copiar</span></button>
+                      <button class="copy-chip" data-copy-order="slTrigger">SL TRIGGER <b id="copySLTriggerValue">—</b><span>Copiar</span></button>
+                      <button class="copy-chip" data-copy-order="slLimit">SL LIMIT <b id="copySLLimitValue">Não definido</b><span>Copiar</span></button>
+                    </div>
+                    <button class="btn-quiet" id="copyAllPricesBtn" type="button">Copiar todos os níveis disponíveis</button>
+                    <p class="price-note" id="orderPriceNote">SL LIMIT só será disponibilizado quando vier no JSON ou quando um offset for configurado.</p>
+                  </div>
+                  <div class="result-subsection" id="stepsSection"><div class="subsection-title">RESUMO DOS PASSOS</div><ol class="steps-list" id="stepsList"></ol></div>
+                  <div class="result-subsection" id="cancelSection"><div class="subsection-title">REGRAS DE CANCELAMENTO</div><div class="cancel-list" id="cancelList"></div></div>
+                  <div class="result-subsection"><div class="subsection-title">DESENHOS INSTITUCIONAIS</div><div class="drawing-toggles" id="drawingToggles"></div></div>
+                  <div class="result-footer"><span id="resultSavedAt">—</span><button class="btn-quiet danger-text" id="deleteCurrentAnalysisBtn" type="button">Excluir esta análise</button></div>
+                </section>
+              </div>
+
+              <div class="content-side">
+                <section class="panel-card derivatives-panel">
+                  <div class="panel-heading"><div><div class="eyebrow">BINANCE USDⓈ-M</div><h3>Dados complementares</h3></div><button class="refresh-mini" id="refreshMarketBtn" type="button" title="Atualizar dados">↻</button></div>
+                  <div class="derivatives-grid" id="derivativesGrid">
+                    <div class="data-row"><span>Preço atual</span><b id="dataPrice">—</b></div>
+                    <div class="data-row"><span>Variação 24h</span><b id="dataChange">—</b></div>
+                    <div class="data-row"><span>Open Interest</span><b id="dataOI">—</b></div>
+                    <div class="data-row"><span>Variação do OI</span><b id="dataOIChange">—</b></div>
+                    <div class="data-row"><span>Funding Rate</span><b id="dataFunding">—</b></div>
+                    <div class="data-row"><span>Longs / Shorts</span><b id="dataLS">—</b></div>
+                    <div class="data-row"><span>ATR(14) · 1H</span><b id="dataATR">—</b></div>
+                    <div class="data-row"><span>Regime</span><b id="dataVolatility">—</b></div>
+                    <div class="data-row"><span>Delta último 5M</span><b id="dataDelta">—</b></div>
+                    <div class="data-row"><span>POC estimado</span><b id="dataPOC">—</b></div>
+                    <div class="data-row"><span>Asia High / Low</span><b id="dataAsia">—</b></div>
+                    <div class="data-row"><span>Horário de Nova York</span><b id="dataNY">—</b></div>
+                  </div>
+                  <div class="data-footnote" id="derivativesUpdated">Dados ainda não coletados.</div>
+                </section>
+
+                <section class="panel-card screenshots-panel">
+                  <div class="panel-heading"><div><div class="eyebrow">GRÁFICOS PARA A IA</div><h3>Capturas geradas</h3></div><span class="panel-icon">▧</span></div>
+                  <div class="screenshot-grid" id="screenshotGrid">
+                    <div class="screenshot-empty">As imagens 4H, 1H, 15M e 5M aparecerão aqui após a exportação.</div>
+                  </div>
+                </section>
+
+                <section class="panel-card chart-panel">
+                  <div class="panel-heading"><div><div class="eyebrow">TRADINGVIEW LIGHTWEIGHT CHARTS</div><h3>Gráfico interativo</h3></div><span class="live-pill" id="chartLiveStatus">Aguardando</span></div>
+                  <div class="chart-toolbar">
+                    <div class="chart-timeframes" id="chartTimeframes">
+                      <button class="chart-tf-btn" data-tf="5m" type="button">5M</button>
+                      <button class="chart-tf-btn" data-tf="15m" type="button">15M</button>
+                      <button class="chart-tf-btn" data-tf="1h" type="button">1H</button>
+                      <button class="chart-tf-btn" data-tf="4h" type="button">4H</button>
+                      <button class="chart-tf-btn" data-tf="1d" type="button">1D</button>
+                    </div>
+                    <button class="btn-quiet" id="fitChartBtn" type="button">Ajustar</button>
+                  </div>
+                  <div class="chart-container-live" id="chartContainer"><div class="chart-placeholder" id="chartPlaceholder">Carregue os dados de mercado para exibir o gráfico.</div></div>
+                  <div class="chart-legend"><span><i class="legend-green"></i> Alta</span><span><i class="legend-red"></i> Baixa</span><span><i class="legend-orange"></i> Entrada / níveis</span><span>Zoom e arraste para navegar</span></div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <section class="app-page" id="page-history" hidden>
+            <div class="section-intro"><div class="eyebrow">PERSISTÊNCIA LOCAL</div><h3>Histórico de análises</h3><p>As análises processadas ficam armazenadas neste navegador, sem envio para servidor.</p></div>
+            <div class="history-toolbar"><span id="historySummary">Nenhuma análise salva.</span><button class="btn-quiet danger-text" id="clearHistoryBtn" type="button">Limpar histórico</button></div>
+            <div class="history-list" id="historyList"><div class="empty-state">Suas análises importadas aparecerão aqui.</div></div>
+          </section>
+
+          <section class="app-page" id="page-settings" hidden>
+            <div class="section-intro"><div class="eyebrow">PREFERÊNCIAS LOCAIS</div><h3>Configurações</h3><p>Ajuste a coleta, o gráfico e a apresentação das ordens condicionais.</p></div>
+            <div class="settings-grid">
+              <section class="panel-card settings-card">
+                <div class="panel-heading"><div><div class="eyebrow">COLETA HISTÓRICA</div><h3>Quantidade de candles</h3></div></div>
+                <div class="setting-field"><label for="count1d">1D</label><input type="number" min="50" max="10000" step="50" id="count1d"></div>
+                <div class="setting-field"><label for="count4h">4H</label><input type="number" min="50" max="20000" step="50" id="count4h"></div>
+                <div class="setting-field"><label for="count1h">1H</label><input type="number" min="50" max="30000" step="100" id="count1h"></div>
+                <div class="setting-field"><label for="count15m">15M</label><input type="number" min="50" max="30000" step="100" id="count15m"></div>
+                <div class="setting-field"><label for="count5m">5M</label><input type="number" min="50" max="30000" step="100" id="count5m"></div>
+                <p class="helper-caption settings-caption">Limite máximo da API Futures: 1.500 candles por chamada. O aplicativo pagina automaticamente.</p>
+              </section>
+              <section class="panel-card settings-card">
+                <div class="panel-heading"><div><div class="eyebrow">GRÁFICO E ORDENS</div><h3>Preferências de visualização</h3></div></div>
+                <div class="setting-field"><label for="defaultChartTf">Timeframe padrão</label><select id="defaultChartTf"><option value="5m">5M</option><option value="15m">15M</option><option value="1h">1H</option><option value="4h">4H</option><option value="1d">1D</option></select></div>
+                <div class="setting-field"><label for="slOffset">Offset SL LIMIT (%)</label><input type="number" id="slOffset" min="0" max="2" step="0.01" value="0"></div>
+                <p class="helper-caption settings-caption">O offset só calcula SL LIMIT quando for maior que zero. O stop original da IA permanece inalterado.</p>
+                <div class="setting-field"><label for="sessionStart">Sessão asiática (Nova York)</label><div class="session-inputs"><input type="time" id="sessionStart" value="20:00"><span>até</span><input type="time" id="sessionEnd" value="00:00"></div></div>
+                <div class="setting-field"><label for="autoRefresh">Atualizar mercado ao abrir</label><input type="checkbox" id="autoRefresh" checked></div>
+              </section>
+              <section class="panel-card settings-card wide-settings">
+                <div class="panel-heading"><div><div class="eyebrow">INFORMAÇÕES</div><h3>Prime AI Pro</h3></div></div>
+                <div class="data-row"><span>Versão</span><b>1.0.0</b></div>
+                <div class="data-row"><span>Persistência</span><b>LocalStorage + IndexedDB</b></div>
+                <div class="data-row"><span>Mercado</span><b>Binance USDⓈ-M Futures · Público</b></div>
+                <div class="data-row"><span>Gráfico</span><b>Lightweight Charts 5.4.0</b></div>
+                <div class="data-row"><span>Compactação</span><b>JSZip 3.10.1</b></div>
+                <p class="helper-caption settings-caption">Nenhuma chave privada ou permissão de negociação é utilizada. O aplicativo não envia, altera ou cancela ordens.</p>
+              </section>
+            </div>
+            <div class="settings-actions"><button class="btn-secondary" id="saveSettingsBtn" type="button">Salvar configurações</button><button class="btn-quiet danger-text" id="resetSettingsBtn" type="button">Restaurar padrões</button></div>
+          </section>
+        </main>
+        <footer class="workspace-footer">PRIME AI PRO <span>•</span> Dados de mercado não são aconselhamento financeiro. A projeção da IA não garante execução nem resultado.</footer>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>
+    // O comportamento da tela de boas-vindas mantém a transição do HTML de referência.
+    document.getElementById('startBtn').addEventListener('click', () => document.getElementById('app-card').classList.add('step-2'));
+    document.getElementById('backWelcomeBtn').addEventListener('click', () => document.getElementById('app-card').classList.remove('step-2'));
+  </script>
+</body>
+</html>
