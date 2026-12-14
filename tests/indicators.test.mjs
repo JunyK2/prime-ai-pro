@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   decimalSubtract, calculateKlineFlow, calculateATR, calculateVolumeProfilePOC,
-  calculateVolatilityRegime, formatCandlesText
+  calculateVolatilityRegime, formatCandlesText, getKillzone
 } from '../src/js/indicators.js';
 
 function candle(openTime, { open='100', high='102', low='99', close='101', volume='10', quote='1005', buy='6', buyQuote='603' } = {}) {
@@ -43,4 +43,15 @@ test('regime de volatilidade e exportação textual têm campos esperados', () =
   assert.match(text, /TIMEFRAME 5M/);
   assert.match(text, /TAKER_BUY_BASE/);
   assert.match(text, /DELTA_QUOTE/);
+});
+
+test('Killzones usam horário de Nova York e ficam pausadas no fim de semana', () => {
+  assert.equal(getKillzone({ weekday: 'Mon', hour: '08', minute: '30' }).name, 'New York Killzone');
+  assert.equal(getKillzone({ weekday: 'Tue', hour: '03', minute: '00' }).name, 'London Killzone');
+  assert.equal(getKillzone({ weekday: 'Wed', hour: '21', minute: '00' }).name, 'Asia Killzone');
+  const weekend = getKillzone({ weekday: 'Sat', hour: '09', minute: '00' });
+  assert.equal(weekend.status, 'weekend');
+  assert.equal(weekend.name, 'Mercado em fim de semana');
+  assert.equal(getKillzone({ weekday: 'Fri', hour: '20', minute: '00' }).status, 'weekend');
+  assert.equal(getKillzone({ weekday: 'Thu', hour: '12', minute: '00' }).status, 'inactive');
 });

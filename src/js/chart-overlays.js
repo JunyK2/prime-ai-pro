@@ -35,8 +35,25 @@ export class InstitutionalOverlayPrimitive {
 
   timeX(time) {
     if (time == null || !this.chart) return null;
-    const x = this.chart.timeScale().timeToCoordinate(time);
-    return Number.isFinite(x) ? x : null;
+    const scale = this.chart.timeScale();
+    const direct = scale.timeToCoordinate(time);
+    if (Number.isFinite(direct)) return direct;
+    // timestamp_referencia e pontos projetados podem cair entre aberturas de candles.
+    // Interpolamos no eixo lógico usando apenas os timestamps reais da série.
+    const points = this.payload.timePoints || [];
+    if (!points.length) return null;
+    let lo = 0, hi = points.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (points[mid] < time) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    const right = lo, left = right - 1;
+    if (left < 0) return scale.logicalToCoordinate(0);
+    if (right >= points.length) return scale.logicalToCoordinate(points.length - 1);
+    const span = points[right] - points[left];
+    const fraction = span > 0 ? (time - points[left]) / span : 0;
+    return scale.logicalToCoordinate(left + fraction);
   }
   priceY(price) {
     if (price == null || !this.series) return null;
@@ -57,7 +74,7 @@ export class InstitutionalOverlayPrimitive {
   drawPosition(ctx, width, height) {
     const plan = this.payload.plan;
     if (!plan || this.payload.toggles?.position === false) return;
-    const start = plan.entryTime ?? this.payload.firstTime;
+    const start = plan.timestampReference ?? plan.entryTime ?? this.payload.firstTime;
     const x1 = this.timeX(start);
     let x2 = this.chart.timeScale().logicalToCoordinate((this.payload.lastLogicalIndex || 0) + 22);
     if (!Number.isFinite(x2)) x2 = width - 10;
@@ -121,21 +138,30 @@ export class InstitutionalOverlayPrimitive {
   drawLevels(ctx, width) {
     const lines = this.payload.lines || [];
     for (const line of lines) {
-      const category = String(line.category || line.label || 'Nível');
+      const category = String(line.category || line.label || line.rotulo || 'Nível');
       if (this.payload.toggles?.[category] === false) continue;
       const y = this.priceY(line.price);
       if (y == null) continue;
+      const startTime = line.startTime ?? line.timestamp_inicio ?? this.payload.plan?.timestampReference ?? this.payload.firstTime;
+      const endTime = line.endTime ?? line.timestamp_fim ?? this.payload.lastTime;
+      const x1Raw = this.timeX(startTime);
+      const x2Raw = this.timeX(endTime);
+      if (x1Raw == null || x2Raw == null) continue;
+      const x1 = clamp(Math.min(x1Raw, x2Raw), 0, width);
+      const x2 = clamp(Math.max(x1Raw, x2Raw), 0, width);
+      if (x2 <= x1) continue;
       let color = '#a78bfa';
       if (/asia/i.test(category)) color = '#f59e0b';
       else if (/poc/i.test(category)) color = '#f0b90b';
       else if (/buy|eqh|swing high/i.test(category)) color = '#60a5fa';
       else if (/sell|eql|swing low/i.test(category)) color = '#c084fc';
       ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke(); ctx.setLineDash([]);
       const title = `${category} ${format(line.price)}`;
       ctx.font = '700 9px Montserrat, Arial'; const w = ctx.measureText(title).width + 12;
-      ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillRect(5, y - 15, w, 14);
-      ctx.fillStyle = color; ctx.fillText(title, 10, y - 5);
+      const bx = clamp(x2 - w, x1, Math.max(x1, width - w));
+      ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillRect(bx, y - 15, w, 14);
+      ctx.fillStyle = color; ctx.fillText(title, bx + 5, y - 5);
       ctx.restore();
     }
   }

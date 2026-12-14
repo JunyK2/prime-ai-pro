@@ -59,3 +59,27 @@ test('valida posição relativa dos preços de ordens condicionais', () => {
   const badSlLimit = { direction: 'SHORT', entry: 100, stop: 102, tp1: 95, sl_trigger: 102, sl_limit: 101 };
   assert.throws(() => parseTradePlanResponse(`[TRADE_PLAN_JSON]${JSON.stringify(badSlLimit)}[/TRADE_PLAN_JSON]`), /SL LIMIT de SHORT/);
 });
+
+test('aceita o JSON real do Gemini com metadados e desenhos aninhados', async () => {
+  const fs = await import('node:fs/promises');
+  const sample = await fs.readFile(new URL('./fixtures/analise-gemini.json', import.meta.url), 'utf8');
+  const plan = parseTradePlanResponse(`Texto antes\n[TRADE_PLAN_JSON]\n\`\`\`json\n${sample}\n\`\`\`\n[/TRADE_PLAN_JSON]\nTexto depois`).plan;
+  assert.equal(plan.direction, 'LONG');
+  assert.equal(plan.score, 5.5);
+  assert.equal(plan.confidenceLabel, 'BAIXA_CONFIANCA');
+  assert.equal(plan.entry, 47692.1);
+  assert.equal(plan.timestampReference, 1797196489);
+  assert.equal(plan.drawings.zones.length, 3);
+  assert.equal(plan.drawings.lines.length, 6);
+  assert.equal(plan.drawings.projection.length, 5);
+  assert.equal(plan.drawings.projection[0].time, 1797196489);
+  assert.equal(plan.drawings.projection[4].price, 48723);
+  assert.equal(plan.cancellation.expirar_em_minutos, 60);
+});
+
+test('aceita delimitadores escapados por Markdown no texto copiado', () => {
+  const escaped = `Resposta\n\\[TRADE_PLAN_JSON\\]\n${JSON.stringify(validLong)}\n\\[/TRADE_PLAN_JSON\\]`;
+  const plan = parseTradePlanResponse(escaped).plan;
+  assert.equal(plan.direction, 'LONG');
+  assert.equal(plan.entry, 90000);
+});

@@ -17,7 +17,8 @@ function getPrice(value) {
 }
 
 export function extractTradePlanJSON(fullText) {
-  const text = String(fullText || '');
+  // Algumas respostas serializadas em Markdown escapam os colchetes como \\[TAG\\].
+  const text = String(fullText || '').replaceAll('\\[TRADE_PLAN_JSON\\]', OPEN_TAG).replaceAll('\\[/TRADE_PLAN_JSON\\]', CLOSE_TAG);
   const start = text.indexOf(OPEN_TAG);
   const end = text.indexOf(CLOSE_TAG, start + OPEN_TAG.length);
   if (start < 0 || end < 0 || end <= start) {
@@ -86,9 +87,15 @@ const CATEGORY_KEYS = [
 ];
 
 function normalizeDrawings(data, root) {
+  const drawingRoot = firstDefined(root.desenhos_grafico, root.drawings_chart, root.chart_drawings, root.drawings, root.desenhos, root.institutional_drawings, root.institutionalDrawings, root.zones, root.zonas) || {};
+  const source = drawingRoot && typeof drawingRoot === 'object' ? drawingRoot : {};
   const arrays = [];
-  for (let i = 0; i < CATEGORY_KEYS.length; i += 2) arrays.push(...collectCategoryItems(root, CATEGORY_KEYS[i], CATEGORY_KEYS[i + 1]));
-  const direct = firstDefined(root.drawings, root.desenhos, root.institutional_drawings, root.institutionalDrawings, root.zones, root.zonas);
+  for (let i = 0; i < CATEGORY_KEYS.length; i += 2) {
+    arrays.push(...collectCategoryItems(source, CATEGORY_KEYS[i], CATEGORY_KEYS[i + 1]));
+    arrays.push(...collectCategoryItems(root, CATEGORY_KEYS[i], CATEGORY_KEYS[i + 1]));
+  }
+  const direct = firstDefined(source.zonas, source.zones, source.drawings, source.desenhos,
+    root.drawings, root.desenhos, root.institutional_drawings, root.institutionalDrawings, root.zones, root.zonas);
   if (Array.isArray(direct)) arrays.push(...direct);
   else if (direct && typeof direct === 'object') {
     for (const [key, value] of Object.entries(direct)) {
@@ -96,47 +103,65 @@ function normalizeDrawings(data, root) {
       else if (value && typeof value === 'object') arrays.push({ ...value, category: value.category || key });
     }
   }
+
   const lineKeys = [
-    ['buyside_liquidity', 'buysideLiquidity', 'buy_side_liquidity'], 'Buyside Liquidity',
-    ['sellside_liquidity', 'sellsideLiquidity', 'sell_side_liquidity'], 'Sellside Liquidity',
-    ['eqh', 'equal_highs'], 'EQH', ['eql', 'equal_lows'], 'EQL',
-    ['asia_high', 'asiaHigh'], 'Asia High', ['asia_low', 'asiaLow'], 'Asia Low',
-    ['poc', 'volume_poc'], 'POC', ['swing_high', 'swingHigh'], 'Swing High', ['swing_low', 'swingLow'], 'Swing Low'
+    [['buyside_liquidity', 'buysideLiquidity', 'buy_side_liquidity'], 'Buyside Liquidity'],
+    [['sellside_liquidity', 'sellsideLiquidity', 'sell_side_liquidity'], 'Sellside Liquidity'],
+    [['eqh', 'equal_highs'], 'EQH'], [['eql', 'equal_lows'], 'EQL'],
+    [['asia_high', 'asiaHigh'], 'Asia High'], [['asia_low', 'asiaLow'], 'Asia Low'],
+    [['poc', 'volume_poc'], 'POC'], [['swing_high', 'swingHigh'], 'Swing High'],
+    [['swing_low', 'swingLow'], 'Swing Low']
   ];
   const lines = [];
-  for (let i = 0; i < lineKeys.length; i += 2) {
-    const entries = collectCategoryItems(root, lineKeys[i], lineKeys[i + 1]);
-    for (const entry of entries) {
-      const price = getPrice(firstDefined(entry.price, entry.level, entry.value, entry.y));
-      if (price != null) lines.push({ ...entry, price, category: entry.category || lineKeys[i + 1] });
+  for (const [keys, label] of lineKeys) {
+    for (const container of [source, root]) {
+      for (const entry of collectCategoryItems(container, keys, label)) {
+        const price = getPrice(firstDefined(entry.price, entry.level, entry.value, entry.y, entry.preco));
+        if (price != null) lines.push({ ...entry, price, category: entry.category || label });
+      }
     }
   }
+  if (Array.isArray(source.linhas_liquidez)) {
+    for (const entry of source.linhas_liquidez) {
+      const price = getPrice(firstDefined(entry.price, entry.level, entry.value, entry.preco, entry.preco_superior));
+      if (price != null) lines.push({ ...entry, price, category: firstText(entry.category, entry.tipo, entry.rotulo, 'Liquidez') });
+    }
+  }
+
   const zones = [];
   const looseLines = [];
+  const seen = new Set();
   for (const item of arrays) {
     if (!item || typeof item !== 'object') continue;
-    const category = firstText(item.category, item.type, item.kind, item.nome, item.name, 'Zona');
+    const category = firstText(item.category, item.type, item.kind, item.tipo, item.rotulo, item.nome, item.name, 'Zona');
     const high = getPrice(firstDefined(item.high, item.top, item.price_high, item.high_price, item.upper, item.max, item.preco_superior));
     const low = getPrice(firstDefined(item.low, item.bottom, item.price_low, item.low_price, item.lower, item.min, item.preco_inferior));
-    const price = getPrice(firstDefined(item.price, item.level, item.value, item.y));
+    const price = getPrice(firstDefined(item.price, item.level, item.value, item.y, item.preco));
     const normalized = {
-      ...item,
-      category,
-      startTime: toUnixSeconds(firstDefined(item.startTime, item.start_time, item.from_time, item.timestamp, item.time, item.inicio), `drawing.${category}.startTime`),
-      endTime: toUnixSeconds(firstDefined(item.endTime, item.end_time, item.to_time, item.fim), `drawing.${category}.endTime`)
+      ...item, category,
+      startTime: toUnixSeconds(firstDefined(item.startTime, item.start_time, item.from_time, item.timestamp_inicio, item.timestamp, item.time, item.inicio), `drawing.${category}.startTime`),
+      endTime: toUnixSeconds(firstDefined(item.endTime, item.end_time, item.to_time, item.timestamp_fim, item.fim), `drawing.${category}.endTime`)
     };
-    if (high != null && low != null) zones.push({ ...normalized, high: Math.max(high, low), low: Math.min(high, low) });
-    else if (price != null) looseLines.push({ ...normalized, price });
+    if (high != null && low != null) {
+      const zone = { ...normalized, high: Math.max(high, low), low: Math.min(high, low) };
+      const key = `${zone.category}|${zone.startTime}|${zone.endTime}|${zone.high}|${zone.low}`;
+      if (!seen.has(key)) { zones.push(zone); seen.add(key); }
+    } else if (price != null) looseLines.push({ ...normalized, price });
   }
-  const projectionSource = firstDefined(root.pontos_projecao, root.projection_points, root.projection, root.projected_path, data.pontos_projecao);
+
+  const projectionSource = firstDefined(source.pontos_projecao, source.projection_points, source.projection, source.projected_path,
+    root.pontos_projecao, root.projection_points, root.projection, root.projected_path, data.pontos_projecao);
   const projection = Array.isArray(projectionSource) ? projectionSource.map((point, index) => {
-    const timeRaw = firstDefined(point.timestamp, point.time, point.date, point.datetime, point.horario);
+    const tuple = Array.isArray(point);
+    const timeRaw = tuple ? point[0] : firstDefined(point.timestamp, point.time, point.date, point.datetime, point.horario);
+    const priceRaw = tuple ? point[1] : firstDefined(point.price, point.value, point.preco, point.y);
     const time = toUnixSeconds(timeRaw, `pontos_projecao[${index}].timestamp`);
-    const price = getPrice(firstDefined(point.price, point.value, point.preco, point.y));
+    const price = getPrice(priceRaw);
     if (time == null || price == null) throw new Error(`Ponto de projeção ${index + 1} precisa de timestamp e preço válidos.`);
-    return { time, price, label: firstText(point.label, point.name, point.evento, `Ponto ${index + 1}`) };
+    return { time, price, label: tuple ? `P${index + 1}` : firstText(point.label, point.name, point.evento, `Ponto ${index + 1}`) };
   }) : [];
-  return { zones, lines: [...lines, ...looseLines], projection, raw: direct || null };
+  if (projection.length === 1) throw new Error('A trajetória projetada precisa de pelo menos dois pontos válidos.');
+  return { zones, lines: [...lines, ...looseLines], projection, raw: drawingRoot };
 }
 
 function getTargetFromArray(targets, index) {
@@ -151,7 +176,9 @@ function findList(root, keys) {
 export function normalizeAndValidateTradePlan(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('O JSON principal precisa ser um objeto.');
   validateTimestampFields(data);
-  const root = getRootObject(data);
+  const baseRoot = getRootObject(data);
+  // O formato oficial do Prompt Mestre agrupa o plano operacional em "metadados".
+  const root = firstDefined(baseRoot.metadados, baseRoot.metadata, baseRoot.operational_metadata, baseRoot) || baseRoot;
   const direction = normalizeDirection(firstDefined(root.direction, root.direcao, root.side, root.trade_direction, root.tipo_operacao));
   if (!direction) throw new Error('Direção ausente ou inválida. Informe LONG/COMPRA ou SHORT/VENDA.');
 
@@ -174,10 +201,13 @@ export function normalizeAndValidateTradePlan(data) {
 
   const scoreRaw = firstDefined(root.score, root.score_total, root.pontuacao, root.score_geral);
   const confidenceRaw = firstDefined(root.confidence, root.confianca, root.confiança, root.confidence_pct);
-  const score = scoreRaw == null ? null : Number(scoreRaw);
-  const confidence = confidenceRaw == null ? null : Number(confidenceRaw);
-  if (score != null && (!Number.isFinite(score) || score < 0 || score > 100)) throw new Error('Score precisa estar entre 0 e 100.');
-  if (confidence != null && (!Number.isFinite(confidence) || confidence < 0 || confidence > 100)) throw new Error('Confiança precisa estar entre 0 e 100.');
+  const scoreInput = scoreRaw == null ? null : Number(scoreRaw);
+  const score = scoreInput != null && Number.isFinite(scoreInput) && scoreInput > 10 && scoreInput <= 100 ? scoreInput / 10 : scoreInput;
+  const confidenceNumeric = confidenceRaw == null || (typeof confidenceRaw === 'string' && !/^\d+(\.\d+)?$/.test(confidenceRaw.trim())) ? null : Number(confidenceRaw);
+  const confidenceLabel = confidenceRaw != null && confidenceNumeric == null ? String(confidenceRaw) : null;
+  const confidence = confidenceNumeric;
+  if (score != null && (!Number.isFinite(score) || score < 0 || score > 10)) throw new Error('Score precisa estar entre 0 e 10 (ou 0 a 100 em formato legado).');
+  if (confidence != null && (!Number.isFinite(confidence) || confidence < 0 || confidence > 100)) throw new Error('Confiança numérica precisa estar entre 0 e 100.');
 
   const rr1 = Math.abs(tp1 - entry) / Math.abs(entry - stop);
   const rr2 = tp2 == null ? null : Math.abs(tp2 - entry) / Math.abs(entry - stop);
@@ -187,12 +217,14 @@ export function normalizeAndValidateTradePlan(data) {
   if (inputRR1 != null && Number.isFinite(Number(inputRR1)) && Math.abs(Number(inputRR1) - rr1) > 0.15) warnings.push('RR TP1 informado difere do cálculo baseado nos preços; valor calculado exibido.');
   if (inputRR2 != null && rr2 != null && Number.isFinite(Number(inputRR2)) && Math.abs(Number(inputRR2) - rr2) > 0.15) warnings.push('RR TP2 informado difere do cálculo baseado nos preços; valor calculado exibido.');
   if (score == null) warnings.push('Score não informado no JSON.');
-  if (confidence == null) warnings.push('Confiança não informada no JSON.');
+  if (scoreInput != null && scoreInput > 10 && scoreInput <= 100) warnings.push('Score legado em escala 0–100 convertido para escala 0–10.');
+  if (confidence == null && !confidenceLabel) warnings.push('Confiança não informada no JSON.');
 
   const rawSteps = findList(root, ['resumo_passos', 'summary_steps', 'steps', 'passos']) || [];
   const steps = Array.isArray(rawSteps) ? rawSteps.map(step => typeof step === 'object' ? firstText(step.text, step.description, step.step, step.passos, JSON.stringify(step)) : asText(step)).filter(Boolean) : [asText(rawSteps)].filter(Boolean);
-  const cancellation = firstDefined(root.cancellation_rules, root.regras_cancelamento, root.cancel_rules, root.cancelamento, root.invalidations) || {};
-  const drawings = normalizeDrawings(data, root);
+  const cancellation = firstDefined(baseRoot.cancellation_rules, baseRoot.regras_cancelamento, baseRoot.cancel_rules, baseRoot.cancelamento,
+    root.cancellation_rules, root.regras_cancelamento, root.cancel_rules, root.cancelamento, root.invalidations) || {};
+  const drawings = normalizeDrawings(data, baseRoot);
 
   const tpLimitExplicit = getPrice(firstDefined(root.tp_limit, root.tp_limit_price, root.take_profit_limit, root.tpLimit));
   const slTriggerExplicit = getPrice(firstDefined(root.sl_trigger, root.sl_trigger_price, root.stop_trigger, root.stopTrigger));
@@ -205,6 +237,7 @@ export function normalizeAndValidateTradePlan(data) {
   if (direction === 'SHORT' && slTrigger <= entry) throw new Error('SL TRIGGER de SHORT precisa ficar acima da entrada.');
   if (slLimitExplicit != null && direction === 'LONG' && slLimitExplicit > slTrigger) throw new Error('SL LIMIT de LONG deve ser igual ou inferior ao SL TRIGGER.');
   if (slLimitExplicit != null && direction === 'SHORT' && slLimitExplicit < slTrigger) throw new Error('SL LIMIT de SHORT deve ser igual ou superior ao SL TRIGGER.');
+  const timestampReference = toUnixSeconds(firstDefined(root.timestamp_referencia, root.reference_timestamp, root.analysis_timestamp, baseRoot.timestamp_referencia), 'timestamp_referencia');
   const entryTime = toUnixSeconds(firstDefined(root.entry_timestamp, root.entry_time, root.timestamp_entrada), 'entry_timestamp');
 
   return {
@@ -212,17 +245,17 @@ export function normalizeAndValidateTradePlan(data) {
     symbol: firstText(root.symbol, root.ativo, data.symbol, 'BTCUSDT').toUpperCase(),
     direction,
     score,
-    confidence,
+    confidence, confidenceLabel,
     amdPhase: firstText(root.amd_phase, root.fase_amd, root.amd, root.fase, 'Não informado'),
     volatilityRegime: firstText(root.volatility_regime, root.regime_volatilidade, root.volatility, root.regime, 'Não informado'),
     entryType: firstText(root.entry_type, root.tipo_entrada, root.entry_mode, 'Não informado'),
-    triggerStatus: firstText(root.trigger_status, root.status_gatilho, root.trigger, root.gatilho, 'Não informado'),
+    triggerStatus: firstText(root.trigger_status, root.status_gatilho, root.trigger, root.gatilho_status, root.gatilho_entrada ? 'AGUARDAR_GATILHO' : '', 'Não informado'),
     entry, stop, tp1, tp2, rr1, rr2,
     tpLimit,
     tpLimitSource: tpLimitExplicit != null ? 'explicit' : 'tp1',
     slTrigger,
     slLimit: slLimitExplicit,
-    entryTime,
+    entryTime, timestampReference,
     steps,
     cancellation,
     drawings,

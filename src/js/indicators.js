@@ -77,7 +77,7 @@ export function calculateVolumeProfilePOC(klines, bins = 80, lookback = 288) {
 
 function zonedParts(date, timeZone) {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   }).formatToParts(date);
   return Object.fromEntries(parts.map(item => [item.type, item.value]));
 }
@@ -182,20 +182,30 @@ function direct(value, record) {
 function calculated(value, method, updatedAt) { return { value, status: 'calculated', method, updatedAt: updatedAt || new Date().toISOString() }; }
 function unavailable(reason) { return { value: null, status: 'unavailable', reason }; }
 
-function getKillzone(nyParts) {
+export function getKillzone(nyParts) {
+  const weekday = String(nyParts.weekday || '').toLowerCase();
   const mins = Number(nyParts.hour) * 60 + Number(nyParts.minute);
+  if (weekday.startsWith('sat') || weekday.startsWith('sun') || (weekday.startsWith('fri') && mins >= 17 * 60)) {
+    return { name: 'Mercado em fim de semana', status: 'weekend', timeZone: 'America/New_York', schedule: 'Pausa a partir de sexta 17:00 NY' };
+  }
+  // Horários ICT convencionais expressos no relógio de Nova York.
+  // Intl.DateTimeFormat aplica automaticamente EST/EDT conforme o calendário.
   const sessions = [
-    { name: 'London Killzone', start: 120, end: 300 },
-    { name: 'New York AM', start: 420, end: 600 },
-    { name: 'New York Lunch', start: 690, end: 780 },
-    { name: 'New York PM', start: 810, end: 960 },
-    { name: 'Asian Range', start: 1200, end: 1440 }
+    { name: 'Asia Killzone', start: 20 * 60, end: 24 * 60 },
+    { name: 'London Killzone', start: 2 * 60, end: 5 * 60 },
+    { name: 'New York Killzone', start: 7 * 60, end: 10 * 60 }
   ];
-  const active = sessions.find(s => mins >= s.start && mins < s.end);
-  if (active) return { name: active.name, status: 'active', timeZone: 'America/New_York', schedule: `${minutesText(active.start)}–${minutesText(active.end)}` };
-  const upcoming = sessions.find(s => s.start > mins) || sessions[0];
-  const delta = upcoming.start > mins ? upcoming.start - mins : 1440 - mins + upcoming.start;
-  return { name: upcoming.name, status: delta <= 30 ? 'upcoming' : 'inactive', minutesUntil: delta, timeZone: 'America/New_York', schedule: `${minutesText(upcoming.start)}–${minutesText(upcoming.end)}` };
+  const active = sessions.find(session => mins >= session.start && mins < session.end);
+  if (active) return { name: active.name, status: 'active', timeZone: 'America/New_York', schedule: `${minutesText(active.start)}–${minutesText(active.end)} NY` };
+  const upcoming = sessions.map(session => ({ ...session, delta: session.start > mins ? session.start - mins : 1440 - mins + session.start }))
+    .sort((a, b) => a.delta - b.delta)[0];
+  return {
+    name: upcoming.delta <= 30 ? upcoming.name : 'Fora das Killzones',
+    status: upcoming.delta <= 30 ? 'upcoming' : 'inactive',
+    minutesUntil: upcoming.delta,
+    timeZone: 'America/New_York',
+    schedule: upcoming.delta <= 30 ? `${minutesText(upcoming.start)}–${minutesText(upcoming.end)} NY` : 'Ásia 20:00–00:00 · Londres 02:00–05:00 · NY 07:00–10:00'
+  };
 }
 function minutesText(total) { return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`; }
 

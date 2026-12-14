@@ -132,3 +132,16 @@ Os testes verificam extração e validação do bloco JSON, coerência LONG/SHOR
 - TradingView Lightweight Charts: https://tradingview.github.io/lightweight-charts/docs
 - Lightweight Charts series primitives: https://tradingview.github.io/lightweight-charts/docs/plugins/series-primitives
 - JSZip: https://stuk.github.io/jszip/
+
+
+## Correções v1.1.0 — importação JSON, desenhos e Killzones
+
+- Parser compatível com o formato real do Prompt Mestre: `metadados`, `desenhos_grafico` e `regras_cancelamento`.
+- Trajetória aceita pares `[timestamp_unix_seconds, preço]` e exige dois pontos válidos.
+- Zonas aceitam `timestamp_inicio` / `timestamp_fim`.
+- Score normalizado para escala 0–10; rótulo textual de confiança preservado.
+- Caixa LONG/SHORT começa em `metadados.timestamp_referencia`, e não no primeiro candle histórico.
+- Linhas de liquidez são limitadas aos seus timestamps de início e fim.
+- Killzones com horários NY locais e ajuste automático EST/EDT: Ásia 20:00–00:00, Londres 02:00–05:00, Nova York 07:00–10:00. Pausadas de sexta 17:00 NY até o fim de domingo.
+- Botão de tela cheia do gráfico com fallback CSS para navegadores sem Fullscreen API.
+- Prompt atualizado em `PROMPT_MESTRE_CORRIGIDO.txt`. O arquivo `src/data/master-prompt.txt` continua vazio para você colar o prompt no GitHub conforme o fluxo original.

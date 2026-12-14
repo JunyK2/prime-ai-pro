@@ -123,15 +123,16 @@ export class PrimeChart {
     if (!candleRows.length) throw new Error('Resposta de candles vazia ou inválida.');
     const futurePoints = this.currentPlan?.drawings?.projection || [];
     const lastTime = candleRows.at(-1).time;
-    const whitespace = futurePoints
-      .filter(point => Number(point.time) > lastTime)
-      .map(point => ({ time: Number(point.time) }))
+    const extraTimes = [...futurePoints.map(point => Number(point.time)),
+      Number(this.currentPlan?.timestampReference)].filter(time => Number.isFinite(time) && time > lastTime);
+    const whitespace = extraTimes
+      .map(time => ({ time }))
       .filter((point, index, arr) => arr.findIndex(x => x.time === point.time) === index)
       .sort((a, b) => a.time - b.time);
     this.candleSeries.setData([...candleRows, ...whitespace]);
     this.volumeSeries.setData(volumeRows);
     this.chart.timeScale().fitContent();
-    this.overlay?.setPayload({ firstTime: candleRows[0].time, lastTime, lastLogicalIndex: candleRows.length - 1 });
+    this.overlay?.setPayload({ firstTime: candleRows[0].time, lastTime, lastLogicalIndex: candleRows.length - 1, timePoints: candleRows.map(row => row.time) });
     this.updateOverlay();
     this.placeholder.hidden = true;
     this.timeframe = tf;

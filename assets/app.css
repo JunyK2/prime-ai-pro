@@ -271,3 +271,49 @@ button { -webkit-tap-highlight-color:transparent; }
 
 .retry-package-btn { margin-top: 14px; }
 .retry-package-btn[hidden] { display: none !important; }
+
+
+/* Correção do cabeçalho: marca e Killzone ocupam linhas distintas. */
+.workspace-brand { top: 17px; }
+.killzone-pill {
+  top: 48px !important;
+  max-width: min(560px, calc(100% - 116px));
+  min-height: 24px;
+  z-index: 12;
+  font-size: 10px;
+}
+.workspace-scroll { padding-top: 94px; }
+.chart-toolbar-actions { display:flex; align-items:center; gap:7px; flex-shrink:0; }
+.chart-panel:fullscreen {
+  background:#09090b;
+  padding:18px;
+  overflow:auto;
+}
+.chart-panel:fullscreen .chart-container-live {
+  height:calc(100vh - 180px);
+  min-height:360px;
+}
+.chart-panel.chart-fullscreen-fallback {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  width:100vw;
+  height:100dvh;
+  overflow:auto;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  border-radius:0;
+  background:#09090b;
+}
+.chart-panel.chart-fullscreen-fallback .chart-container-live {
+  height:calc(100dvh - 175px);
+  min-height:300px;
+}
+@media (max-width:600px) {
+  .workspace-brand { top:14px; font-size:9px; }
+  .killzone-pill { top:47px !important; max-width:calc(100% - 92px); padding:5px 9px; font-size:9px; }
+  .workspace-scroll { padding-top:91px; }
+  .chart-toolbar { align-items:flex-start; flex-wrap:wrap; }
+  .chart-toolbar-actions { margin-left:auto; }
+  .chart-panel:fullscreen { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+  .chart-panel:fullscreen .chart-container-live { height:calc(100vh - 150px); min-height:280px; }
+}

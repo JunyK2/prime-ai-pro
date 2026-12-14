@@ -1,0 +1,162 @@
+{
+  "metadados": {
+    "score": 5.5,
+    "score_compra": 5.5,
+    "score_venda": 5.0,
+    "direcao": "COMPRA",
+    "confianca": "BAIXA_CONFIANCA",
+    "tipo_entrada": "AGUARDAR_GATILHO",
+    "fase_amd": "TRANSICAO",
+    "regime": "VOLATILIDADE_NORMAL",
+    "timestamp_referencia": 1797196489,
+    "entrada": 47692.1,
+    "zona_entrada": {
+      "inferior": 47683.5,
+      "superior": 47700.6
+    },
+    "stop_loss": 47399.5,
+    "tp1": 48166.2,
+    "tp2": 48723.0,
+    "risco_retorno": {
+      "tp1": 1.62,
+      "tp2": 3.52
+    },
+    "gatilho_entrada": "Aguardar o preço tocar a sobreposicao entre o FVG bullish e a OTE, na regiao de 47683.5 a 47700.6. Exigir reacao compradora e candle 5M fechado acima de 47780.1 com Delta positivo ou MSS/CHoCH altista inequivoco. Ativar a entrada projetada somente em novo reteste da regiao de 47692.1. Nao perseguir o preco se ele subir sem preencher a regiao.",
+    "preco_invalidez": 47412.8,
+    "qualidade_dados": "PARCIAL",
+    "resumo_passos": [
+      "Aguardar retorno a confluencia FVG e OTE entre 47683.5 e 47700.6.",
+      "Confirmar reacao compradora e fechamento 5M acima de 47780.1.",
+      "Ativar a compra projetada em 47692.1 somente apos o reteste.",
+      "Utilizar stop em 47399.5.",
+      "Alvos em 48166.2 e 48723.0.",
+      "Cancelar por quebra estrutural, TP1 antes da entrada ou expiracao."
+    ]
+  },
+  "desenhos_grafico": {
+    "zonas": [
+      {
+        "timestamp_inicio": 1797181200,
+        "timestamp_fim": 1797195599,
+        "preco_superior": 47780.1,
+        "preco_inferior": 47683.5,
+        "preco": 47731.8,
+        "rotulo": "FVG Bullish 15M",
+        "tipo": "FVG_BULLISH",
+        "cor": "#3B82F6"
+      },
+      {
+        "timestamp_inicio": 1797181800,
+        "timestamp_fim": 1797196199,
+        "preco_superior": 47705.6,
+        "preco_inferior": 47683.5,
+        "preco": 47694.6,
+        "rotulo": "FVG Bullish 5M",
+        "tipo": "FVG_BULLISH",
+        "cor": "#3B82F6"
+      },
+      {
+        "timestamp_inicio": 1797186000,
+        "timestamp_fim": 1797196199,
+        "preco_superior": 47700.6,
+        "preco_inferior": 47571.0,
+        "preco": 47635.8,
+        "rotulo": "OTE Bullish",
+        "tipo": "OTE_BULLISH",
+        "cor": "#A855F7"
+      }
+    ],
+    "linhas_liquidez": [
+      {
+        "timestamp_inicio": 1797132600,
+        "timestamp_fim": 1797196199,
+        "preco_superior": 48121.4,
+        "preco_inferior": 48121.4,
+        "preco": 48121.4,
+        "rotulo": "Asia High",
+        "tipo": "ASIA_HIGH",
+        "cor": "#64748B"
+      },
+      {
+        "timestamp_inicio": 1797123600,
+        "timestamp_fim": 1797196199,
+        "preco_superior": 47674.7,
+        "preco_inferior": 47674.7,
+        "preco": 47674.7,
+        "rotulo": "Asia Low",
+        "tipo": "ASIA_LOW",
+        "cor": "#64748B"
+      },
+      {
+        "timestamp_inicio": 1797110100,
+        "timestamp_fim": 1797196199,
+        "preco_superior": 48395.64375,
+        "preco_inferior": 48395.64375,
+        "preco": 48395.64375,
+        "rotulo": "POC Estimado",
+        "tipo": "POC",
+        "cor": "#F59E0B"
+      },
+      {
+        "timestamp_inicio": 1797186000,
+        "timestamp_fim": 1797196199,
+        "preco_superior": 48166.2,
+        "preco_inferior": 48166.2,
+        "preco": 48166.2,
+        "rotulo": "Swing High",
+        "tipo": "SWING_HIGH",
+        "cor": "#64748B"
+      },
+      {
+        "timestamp_inicio": 1797138000,
+        "timestamp_fim": 1797196199,
+        "preco_superior": 48723.0,
+        "preco_inferior": 48723.0,
+        "preco": 48723.0,
+        "rotulo": "Major Swing High",
+        "tipo": "SWING_HIGH",
+        "cor": "#64748B"
+      },
+      {
+        "timestamp_inicio": 1797179700,
+        "timestamp_fim": 1797196199,
+        "preco_superior": 47412.8,
+        "preco_inferior": 47412.8,
+        "preco": 47412.8,
+        "rotulo": "Sweep Low",
+        "tipo": "SWING_LOW",
+        "cor": "#64748B"
+      }
+    ],
+    "pontos_projecao": [
+      [1797196489, 47945.1],
+      [1797196789, 47692.1],
+      [1797197389, 47780.1],
+      [1797198289, 48166.2],
+      [1797200089, 48723.0]
+    ]
+  },
+  "regras_cancelamento": {
+    "preco_alvo_atingido_sem_entrada": 48166.2,
+    "preco_quebra_estrutura": 47412.8,
+    "expirar_em_minutos": 60,
+    "motivo": "Cancelar a ordem pendente se o preco tocar ou ultrapassar 48166.2 antes do preenchimento, caso perca o fundo estrutural de 47412.8 ou se a ordem nao for preenchida em 60 minutos. A contagem da expiracao deve iniciar quando a ordem pendente for efetivamente criada.",
+    "condicoes": [
+      {
+        "evento": "TP1_ANTES_DE_ENTRAR",
+        "operador": ">=",
+        "preco": 48166.2
+      },
+      {
+        "evento": "QUEBRA_ESTRUTURA",
+        "operador": "<=",
+        "preco": 47412.8
+      },
+      {
+        "evento": "EXPIRACAO",
+        "operador": ">=",
+        "minutos": 60
+      }
+    ]
+  }
+}

@@ -371,8 +371,8 @@ function renderResult(plan, { savedAt = new Date().toISOString() } = {}) {
   const direction = $('#resultDirection');
   direction.textContent = plan.direction === 'LONG' ? 'COMPRA' : 'VENDA';
   direction.className = `result-direction ${plan.direction.toLowerCase()}`;
-  $('#resultScore').textContent = plan.score == null ? '—' : `${formatNumber(plan.score, 1)}/100`;
-  $('#resultConfidence').textContent = plan.confidence == null ? '—' : `${formatNumber(plan.confidence, 1)}%`;
+  $('#resultScore').textContent = plan.score == null ? '—' : `${formatNumber(plan.score, 1)}/10`;
+  $('#resultConfidence').textContent = plan.confidence != null ? `${formatNumber(plan.confidence, 1)}%` : (plan.confidenceLabel || '—').replaceAll('_', ' ');
   $('#resultAMD').textContent = plan.amdPhase;
   $('#resultVolatility').textContent = plan.volatilityRegime;
   $('#resultTrigger').textContent = plan.triggerStatus;
@@ -619,6 +619,35 @@ function bindEvents() {
     }).catch(error => showToast(error.message, 'error'));
   });
   $('#fitChartBtn').addEventListener('click', () => chartManager?.fit());
+  $('#fullscreenChartBtn').addEventListener('click', async () => {
+    const panel = $('.chart-panel');
+    const button = $('#fullscreenChartBtn');
+    try {
+      if (panel.classList.contains('chart-fullscreen-fallback')) {
+        panel.classList.remove('chart-fullscreen-fallback');
+      } else if (document.fullscreenElement === panel) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && panel.requestFullscreen) {
+        await panel.requestFullscreen();
+      } else {
+        panel.classList.add('chart-fullscreen-fallback');
+      }
+      const active = document.fullscreenElement === panel || panel.classList.contains('chart-fullscreen-fallback');
+      button.textContent = active ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+      requestAnimationFrame(() => chartManager?.fit());
+    } catch (error) {
+      panel.classList.toggle('chart-fullscreen-fallback');
+      const active = panel.classList.contains('chart-fullscreen-fallback');
+      button.textContent = active ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+      requestAnimationFrame(() => chartManager?.fit());
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const panel = $('.chart-panel');
+    const active = document.fullscreenElement === panel || panel.classList.contains('chart-fullscreen-fallback');
+    $('#fullscreenChartBtn').textContent = active ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+    requestAnimationFrame(() => chartManager?.fit());
+  });
   $('#drawingToggles').addEventListener('change', event => {
     const input = event.target.closest('input[data-drawing-toggle]');
     if (!input) return;

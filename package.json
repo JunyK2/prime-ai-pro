@@ -1,9 +1,9 @@
 {
   "name": "prime-ai-pro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "PWA local para coleta e visualização de análises institucionais BTCUSDT",
+  "description": "PWA local para coleta e visualiza\u00e7\u00e3o de an\u00e1lises institucionais BTCUSDT",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "check": "node --check src/js/app.js && node --check src/js/binance.js && node --check src/js/indicators.js && node --check src/js/collector.js && node --check src/js/parser.js && node --check src/js/market-chart-renderer.js && node --check src/js/exporter.js && node --check src/js/chart-overlays.js && node --check src/js/chart.js"

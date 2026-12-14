@@ -1,5 +1,5 @@
 /* Prime AI Pro — service worker. Static shell is offline-first; remote market data is never cached. */
-const VERSION = 'prime-ai-pro-v1.0.0';
+const VERSION = 'prime-ai-pro-v1.1.0';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const CORE_ASSETS = [
